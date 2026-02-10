@@ -99,5 +99,6 @@ class AsyncTCPScanner:
 
     def execute(self):
         with self._timer():
-            self._loop.run_until_complete(asyncio.wait(self._scan_tasks))
+            tasks = [asyncio.ensure_future(coro, loop=self._loop) for coro in self._scan_tasks]
+        self._loop.run_until_complete(asyncio.wait(tasks))
         self._loop.run_until_complete(self._notify_all())
